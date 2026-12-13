@@ -52,7 +52,7 @@ def print_dilution_result(v_start: float, c_poc: float, c_cil: float, v_voda: fl
     print("\n" + "=" * 60)
     print("VÝSLEDEK: ŘEDĚNÍ (DILUTION)")
     print("=" * 60)
-    print(f"\nPůvodní stav:")
+    print("\nPůvodní stav:")
     print(f"  Objem alkoholu:     {v_start:.3f} litrů")
     print(f"  Koncentrace:        {c_poc:.1f} %")
     print(f"\nCílová koncentrace: {c_cil:.1f} %")
@@ -66,10 +66,10 @@ def print_mixing_result(v_cil: float, c_poc: float, c_cil: float,
     print("\n" + "=" * 60)
     print("VÝSLEDEK: SMÍCHÁVÁNÍ (MIXING)")
     print("=" * 60)
-    print(f"\nCílový stav:")
+    print("\nCílový stav:")
     print(f"  Celkový objem:      {v_cil:.3f} litrů")
     print(f"  Cílová koncentrace: {c_cil:.1f} %")
-    print(f"\nPotřebné složky:")
+    print("\nPotřebné složky:")
     print(f"  Alkohol ({c_poc:.1f}%):  {v_alkohol:.3f} litrů ({v_alkohol * 1000:.1f} ml)")
     print(f"  Voda (0%):           {v_voda:.3f} litrů ({v_voda * 1000:.1f} ml)")
     print(f"\nOvěření: {v_alkohol + v_voda:.3f} litrů (celkový objem)")
@@ -118,13 +118,16 @@ def interactive_mode():
                 # Scénář: Ředění
                 print("\n--- ŘEDĚNÍ ---")
                 v_start = get_float_input("Zadej počáteční objem alkoholu (l): ")
-                if v_start is None: continue
+                if v_start is None:
+                    continue
 
                 c_poc = get_float_input("Zadej počáteční koncentraci (%): ")
-                if c_poc is None: continue
+                if c_poc is None:
+                    continue
 
                 c_cil = get_float_input("Zadej cílovou koncentraci (%): ")
-                if c_cil is None: continue
+                if c_cil is None:
+                    continue
 
                 v_voda = dilution(v_start, c_poc, c_cil)
                 print_dilution_result(v_start, c_poc, c_cil, v_voda)
@@ -133,13 +136,16 @@ def interactive_mode():
                 # Scénář: Smíchávání
                 print("\n--- SMÍCHÁVÁNÍ ---")
                 v_cil = get_float_input("Zadej požadovaný celkový objem (l): ")
-                if v_cil is None: continue
+                if v_cil is None:
+                    continue
 
                 c_poc = get_float_input("Zadej koncentraci dostupného alkoholu (%): ")
-                if c_poc is None: continue
+                if c_poc is None:
+                    continue
 
                 c_cil = get_float_input("Zadej požadovanou cílovou koncentraci (%): ")
-                if c_cil is None: continue
+                if c_cil is None:
+                    continue
 
                 v_alkohol, v_voda = mixing(v_cil, c_poc, c_cil)
                 print_mixing_result(v_cil, c_poc, c_cil, v_alkohol, v_voda)

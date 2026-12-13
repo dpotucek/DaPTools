@@ -1,39 +1,35 @@
 #!/usr/bin/python
 # -*- coding: utf-8 -*-
 '''
-Generuje nahodne passwords pro inet sites.
-Created on 13.04.2020
+randomPasswordGen - cryptographically secure password generation.
 
-@author: David Potucek x david
+generate_password(length, alphabet=None) returns a password of the exact
+requested length drawn uniformly from the chosen alphabet. Default alphabet
+mixes letters, digits and punctuation. Uses the `secrets` module (CSPRNG) -
+suitable for authentication material, unlike `random`.
 '''
 
-import random
-__CHAR__ ="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
-__NUM__ = '1234567890'
-__SPECI__= '!@#$%^&*()_+}{'
-__LEN__ = 16
-__MIX__ = '012'
+import string
+
+import secrets
+
+LETTERS = string.ascii_letters
+DIGITS = string.digits
+SPECIAL = '!@#$%^&*()_+}{'
+DEFAULT_ALPHABET = LETTERS + DIGITS + SPECIAL
+
+
+def generate_password(length, alphabet=DEFAULT_ALPHABET):
+    """Return a cryptographically secure password of the exact given length."""
+    if length <= 0:
+        raise ValueError('password length must be positive')
+    return ''.join(secrets.choice(alphabet) for _ in range(length))
 
 
 def generate_paswd(length):
-    mix = 0
-    password = ""
-    for _ in range(length + 1):
-        if mix == '0':
-            password += random.choice(__CHAR__)
-        if mix == '1':
-            password += random.choice(__NUM__)
-        if mix == '2':
-            password += random.choice(__SPECI__)
-        mix = random.choice(__MIX__)
-    return password
+    """Backwards-compatible alias for generate_password()."""
+    return generate_password(length)
 
 
-if __name__ == "__main__":
-    password = ""
-    key = input('pro passwd zmackni neco, pro konec zmackni q\n')
-    while key != 'q':
-        password = generate_paswd(__LEN__)
-        print(password)
-        password = ''
-        key = input('pro passwd zmackni neco, pro konec zmackni q')
+if __name__ == '__main__':
+    print(generate_password(16))

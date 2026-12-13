@@ -1,0 +1,4 @@
+# Ruff configuration for DaPTools.
+[lint]
+preview = false
+select = ["E4", "E7", "E9", "F"]

@@ -14,7 +14,6 @@ import random
 
 from .myTools import tree_walker, separate_full_path, rename_files, prepare_counter, strip_czech_chars
 
-__PATH = '/Users/david/temp/mp3'
 __IGNORE_NAMES__ = ('.DS_Store')    # ktere files vynechat
 __REPLACE_CHARS__ = ('.', ' ', '-', '_') # ktere znaky vynechat na zacatku filename
 
@@ -39,28 +38,29 @@ def strip_first_alphanumeric(file_name, position=6):
     result = result + rest_str + ext
     return result
 
-def hash_names(f_names, randomize = 0):
+def hash_names(f_names, randomize=0):
     '''k danemu seznamu files vyrobi dictionary se starym a novym filename
     serazene nahodne.
     :param f_names name tuple (full path)
     :param randomize switch 0 means randomize, anything else - no change of order
     :return dictionary of old and new file names (full path)'''
     counter = 1
-    l = list(f_names)
+    remaining = list(f_names)
     new_names = {}
 
-    directory_path = validate_files(l)
+    validate_files(remaining)
+    directory_path, _ = separate_full_path(remaining[0])
 
-    while len(l) > 0:       # samotna funkce zpracovani file name
+    while len(remaining) > 0:       # samotna funkce zpracovani file name
         if randomize == 0:
-            element = random.choice(l)
+            element = random.choice(remaining)
         else:
-            element = l[counter]
+            element = remaining[counter % len(remaining)]
         _, name = separate_full_path(element)
         name_r = strip_first_alphanumeric(name)
         name_new = directory_path + prepare_counter(counter) + '-' + name_r
         new_names[element] = name_new
-        l.remove(element)
+        remaining.remove(element)
         counter += 1
     return new_names
 
@@ -70,45 +70,39 @@ def remove_numbers_from_files(f_names):
     :param f_names file names tuple (full path)
     :return dictionary of old and new file names (full path)
     '''
-    l = list(f_names)
+    remaining = list(f_names)
     new_names = {}
 
-    directory_path = validate_files(l)
-    while len(l) > 0:
-        element = l[0]
+    validate_files(remaining)
+    directory_path, _ = separate_full_path(remaining[0])
+    while len(remaining) > 0:
+        element = remaining[0]
         _, name = separate_full_path(element)
         name_strip = strip_first_alphanumeric(name)
         name_new = directory_path + name_strip
         new_names[element] = name_new
-        l.remove(element)
+        remaining.remove(element)
     return new_names
 
 
-def validate_files(l):
+def validate_files(remaining):
     '''Rutina zkontroluje jestli soubor ma priponu a jestli neni v ignorovanych.
-    :return directoryPath je full path k danym souborum
-    Pozor! modifikuje list l bez toho aby ho vracel!'''
-    for nam in l:
+    Pozor! Modifikuje dodany list, nic nevraci.'''
+    for nam in list(remaining):
         _, n = separate_full_path(nam)
-        try:
-            _ = n.rindex('.')  # najdu priponu
-        except ValueError:        # if nema priponu, vyhodim ho
-            l.remove(nam)
-            continue
-        if n in __IGNORE_NAMES__:   # if je v ignorovanych files, vyhodim ho
-            l.remove(nam)
-    print('z toho {} platnych'.format(len(l)))
-    directory_path, _ = separate_full_path(l[0])  # pripravim si path
-    return directory_path
+        if n in __IGNORE_NAMES__ or '.' not in n.lstrip('.'):
+            remaining.remove(nam)
+    print('z toho {} platnych'.format(len(remaining)))
 
 
 if __name__ == "__main__":
-    l = tree_walker(__PATH, False)
-    print('nacteno {} files.'.format(len(l)))
-    new_names = remove_numbers_from_files(l)        # tohle odstrani ciselne prefixy
-    new_names = hash_names(l)                   # tohle zahashuje soubory podle cisel
-    # print(newNames)
-    rename_files(new_names)
+    import sys
+    target = sys.argv[1] if len(sys.argv) > 1 else '.'
+    files = tree_walker(target, False)
+    print('nacteno {} files.'.format(len(files)))
+    files = remove_numbers_from_files(files)      # odstrani ciselne prefixy
+    mapping = hash_names(list(files.keys()))      # zahashuje soubory podle cisel
+    rename_files(mapping)
     print('Done!')
 
 

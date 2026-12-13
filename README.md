@@ -3,8 +3,11 @@ Personal tools for Python programming - comprehensive utility library
 
 ## Installation
 ```bash
-# Install from wheel
-pip install dist/daptools-1.1.0-py3-none-any.whl
+# Install from PyPI
+pip install daptools
+
+# With Excel export support (standalone redeni_latex_table.py)
+pip install daptools[excel]
 
 # Development install
 poetry install

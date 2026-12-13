@@ -16,11 +16,11 @@ class DataLoger:
     def write_event(self, event):
         with open(self.soubor, mode="a", encoding="utf8") as fileHandler:
             fileHandler.write(event + '\n')
-        fileHandler.close()
 
 if __name__ == "__main__":
     f = '/Users/david/temp/logger.txt'      # example usage
-    import datetime, time
+    import datetime
+    import time
     now = datetime.datetime.now().ctime()
     loger = DataLoger(f)
     muster = "Událost číslo: "

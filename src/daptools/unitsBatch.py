@@ -47,38 +47,33 @@ def parse_number(line):
 
 def parse_csv(line):
     reader = csv.reader([line], delimiter=',')
-    return reader.next()
+    return next(reader)
 
 
-def read_file():
-    """Reads from input file comma delimited strings and converts to values.
-    Returns list of rows containing float values"""
+def read_file(path=__inFile):
+    """Reads a comma delimited file and converts fields to values.
+    Lines starting with '#' and empty lines are skipped.
+    Returns a list of rows containing float values."""
     numbers = []
-    for line in open(__inFile):
-        if (line.startswith('#') or line.startswith('\n')):
-            continue
-        else:
-            fields = parse_csv(line)
-            row = []
-            for value in fields:
-                number = parse_number(value)
-                row.append(number)
+    with open(path) as f:
+        for line in f:
+            if line.startswith('#') or not line.strip():
+                continue
+            row = [parse_number(value) for value in parse_csv(line)]
             numbers.append(row)
     return numbers
 
 
-def process_convert(values):
-    f = open(__outFile, 'w')
-    for row in values:
-        out_row = []
-        from .myTools import convert_in_2_mm
-        for str_val in row:
-            val = str(convert_in_2_mm(str_val))
-            out_row.append(val)
-        f.write(str(out_row))
-        f.write('\n')
-        if __DEBUG: print(out_row)
-    f.flush()
+def process_convert(values, path=__outFile):
+    """Converts inch values (floats) to millimeters and writes one row per line."""
+    from .myTools import convert_in_2_mm
+    with open(path, 'w') as f:
+        for row in values:
+            out_row = [str(convert_in_2_mm(val)) for val in row]
+            f.write(', '.join(out_row))
+            f.write('\n')
+            if __DEBUG:
+                print(out_row)
 
 
 if __name__ == "__main__":

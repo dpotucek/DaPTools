@@ -10,8 +10,9 @@ NOAA: https://www.aviationweather.gov/adds/tafs?station_ids=LKKB&submit_both=Get
 @author: David Potucek
 '''
 
-import simplejson as json
-from requests_html import HTMLSession
+import json
+
+from requests import Session
 
 ceskyURL = 'http://meteo.rlp.cz/LK_opmet.htm'   # vraci v html vsechny letiste v cechach
 aviationData = 'https://www.aviationweather.gov/adds/tafs?station_ids=LKKB&submit_both=Get+TAFs+and+METARs'
@@ -179,10 +180,11 @@ def getDataResponse(airport = 'LKKB'):
     """Gets actual data from the servers.
     """             # TODO: dodelat moznost parametricky definovat letiste
     debug = False
-    session = HTMLSession()
+    session = Session()
     respMet = session.get('http://avwx.rest/api/metar/' + airport)
     respTaf = session.get('http://avwx.rest/api/taf/' + airport + '?options=summary')
-    if debug: print("session status: {}\ndata{}".format(respMet, respMet.text))
+    if debug:
+        print("session status: {}\ndata{}".format(respMet, respMet.text))
     return respMet, respTaf
 
 class metarClass():

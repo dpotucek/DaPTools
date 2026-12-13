@@ -230,7 +230,7 @@ if __name__ == "__main__":
     
     print('\n--- Advanced atmosphere properties ---')
     props = get_atmosphere_properties(5000)
-    print(f'At 5000m:')
+    print('At 5000m:')
     print(f'  Temperature: {props["temperature"]:.2f} K ({props["temperature"]-KELVIN2C:.2f} °C)')
     print(f'  Pressure: {props["pressure"]:.2f} Pa ({props["pressure"]/100:.2f} hPa)')
     print(f'  Density: {props["density"]:.4f} kg/m³')
@@ -238,5 +238,5 @@ if __name__ == "__main__":
     
     print('\n--- Density altitude example ---')
     da = density_altitude(1000, 30, 80)
-    print(f'Pressure altitude: 1000m, Temp: 30°C, Humidity: 80%')
+    print('Pressure altitude: 1000m, Temp: 30°C, Humidity: 80%')
     print(f'Density altitude: {da:.0f}m')

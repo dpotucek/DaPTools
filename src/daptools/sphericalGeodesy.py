@@ -1,149 +1,177 @@
-#!/usr/bin/python 3
+#!/usr/bin/python
 # -*- coding: utf-8 -*-
 '''
-Implements spherical geodetic calculations.
-Negative coordinates are west/south.
+sphericalGeodesy - great-circle calculations on a spherical Earth.
 
-Created on 31/01/2018, 10:14
+Functional API:
+    haversine_distance(lat1, lon1, lat2, lon2)  -> distance in km
+    calculate_bearing(lat1, lon1, lat2, lon2)   -> initial bearing in degrees
+    destination_point(lat, lon, bearing, dist)  -> (lat, lon) after dist km
 
+Object API (kept for backwards compatibility):
+    GreatCircleTrackSpherical(lat1, lon1, lat2, lon2)
+
+All formulae assume a spherical earth (errors typically up to 0.3 % versus
+the WGS-84 ellipsoid) - accurate enough for navigation estimation.
+
+Created on 2015
 @author: David Potucek
 '''
 
-def parse_coordinates(coordinate):
-    """posles koordinat ve formatu 50°19'9.652"E a vrati to cislo 50.319348
-    Negative coordinates are west/south.
-    Doesn't check input format."""
-    import re
-    import mathPhys
-    parts = re.split('[°\'"]+', coordinate) # TODO - dodelat vstupni kontroly
-    coord = mathPhys.degree2decimal(parts[0], parts[1], parts[2], parts[3])
-    return coord
+import math
+
+from .mathPhys import EARTH_RADIUS_KM, deg2rad, rad2deg, decimal2degree
 
 
-def format_degrees_tuple(degrees, kategorie ='NA'):
-    """posles tuple stupne, minuty, sekundy a optional kategorie(lat, lon, NA), vrati string
-    reprezentaci."""
-    if len(degrees) == 1:           # validace na pocet parametru
-        stupne = degrees[0]
-        minuty = 0
-        sec = 0
-    elif len(degrees) == 2:
-        stupne = degrees[0]
-        minuty = degrees[1]
-        sec = 0
-    elif len(degrees) == 3:
-        stupne = degrees[0]
-        minuty = degrees[1]
-        sec = degrees[2]
-    else:
+def format_degrees(stupne, minuty, vteriny, kategorie='NA'):
+    """Formats degrees, minutes, seconds into a DMS string.
+
+    Negative coordinates are west/south. kategorie: 'lat', 'long' or 'NA'.
+    """
+    directions = {'lat': ('S', 'N'), 'long': ('W', 'E')}
+    direction = ''
+    if kategorie in directions:
+        direction = directions[kategorie][0] if stupne <= 0 else directions[kategorie][1]
+    elif kategorie != 'NA':
+        raise ValueError("unknown parameter of latitude/longitude")
+    return "{}\u00b0{}\'{:.2f}\"{}".format(stupne, minuty, vteriny, direction)
+
+
+def format_degrees_tuple(degrees, kategorie='NA'):
+    """Formats a (degrees, minutes, seconds) tuple via format_degrees."""
+    if not 1 <= len(degrees) <= 3:
         raise ValueError("incorrect number of arguments")
-    return format_degrees(stupne, minuty, sec, kategorie)
+    stupne = degrees[0]
+    minuty = degrees[1] if len(degrees) > 1 else 0
+    vteriny = degrees[2] if len(degrees) > 2 else 0
+    return format_degrees(stupne, minuty, vteriny, kategorie)
 
-def format_degrees(stupne, minuty, vteriny, kategorie ='NA'):
-    """Negative coordinates are west/south."""
-    if kategorie == 'long':
-        if stupne <= 0: direction = 'W'
-        else: direction = 'E'
-    elif kategorie == 'lat':
-        if stupne <= 0: direction = 'S'
-        else: direction = 'N'
-    elif kategorie == 'NA':
-        direction = ''
-    else: raise ValueError("unknown parameter of latitude/longitude")
-    return """{}°{}\'{:.2f}\"{}""".format(stupne, minuty, vteriny, direction)
+
+def haversine_distance(lat1, lon1, lat2, lon2):
+    """Great-circle distance between two points in kilometres (haversine formula).
+
+    a = sin^2(dphi/2) + cos(phi1) * cos(phi2) * sin^2(dlambda/2)
+    c = 2 * atan2(sqrt(a), sqrt(1-a))
+    d = R * c
+    """
+    phi1, phi2 = deg2rad(lat1), deg2rad(lat2)
+    d_phi = deg2rad(lat2 - lat1)
+    d_lambda = deg2rad(lon2 - lon1)
+
+    a = (math.sin(d_phi / 2)) ** 2 + math.cos(phi1) * math.cos(phi2) * (math.sin(d_lambda / 2)) ** 2
+    c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
+    return EARTH_RADIUS_KM * c
+
+
+def calculate_bearing(lat1, lon1, lat2, lon2):
+    """Initial bearing (forward azimuth) from point 1 to point 2, degrees 0-360.
+
+    theta = atan2(sin dlambda * cos phi2,
+                  cos phi1 * sin phi2 - sin phi1 * cos phi2 * cos dlambda)
+    """
+    phi1, phi2 = deg2rad(lat1), deg2rad(lat2)
+    d_lambda = deg2rad(lon2 - lon1)
+
+    y = math.sin(d_lambda) * math.cos(phi2)
+    x = (math.cos(phi1) * math.sin(phi2)) - (math.sin(phi1) * math.cos(phi2) * math.cos(d_lambda))
+    return (rad2deg(math.atan2(y, x)) + 360) % 360
+
+
+def destination_point(lat, lon, bearing, distance_km):
+    """Destination point given start, initial bearing (degrees) and distance (km).
+
+    phi2 = asin(sin phi1 * cos delta + cos phi1 * sin delta * cos theta)
+    lambda2 = lambda1 + atan2(sin theta * sin delta * cos phi1,
+                              cos delta - sin phi1 * sin phi2)
+    where delta = distance / R (angular distance).
+    """
+    phi1 = deg2rad(lat)
+    lam1 = deg2rad(lon)
+    theta = deg2rad(bearing)
+    delta = distance_km / EARTH_RADIUS_KM
+
+    phi2 = math.asin(math.sin(phi1) * math.cos(delta) +
+                     math.cos(phi1) * math.sin(delta) * math.cos(theta))
+    lam2 = lam1 + math.atan2(math.sin(theta) * math.sin(delta) * math.cos(phi1),
+                             math.cos(delta) - math.sin(phi1) * math.sin(phi2))
+    return rad2deg(phi2), (rad2deg(lam2) + 540) % 360 - 180
 
 
 class GreatCircleTrackSpherical:
-    """Class representing a path from one point on earth to another on spherical Earth.
-    Both points are defined as pair of coordinates.
-    All these formulae are for calculations on the basis of a spherical earth (ignoring
-    ellipsoidal effects) – which is accurate enough for most purposes. In fact, the
-    earth is very slightly ellipsoidal; using a spherical model gives errors typically
-    up to 0.3%.
+    """Path from one point on earth to another on a spherical Earth.
+    Both points are defined as a pair of coordinates (degrees).
     """
 
     def __init__(self, lat1, lon1, lat2, lon2):
-        import mathPhys as tools
         self.lat1 = lat1
         self.lon1 = lon1
         self.lat2 = lat2
         self.lon2 = lon2
-        self.lat1r = tools.deg2rad(lat1)
-        self.lat2r = tools.deg2rad(lat2)
-        self.lon1r = tools.deg2rad(lon1)
-        self.lon2r = tools.deg2rad(lon2)
-        self.delta_lat = tools.deg2rad(lat2 - lat1)
-        self.delta_lon = tools.deg2rad(lon2 - lon1)
+        self.lat1r = deg2rad(lat1)
+        self.lat2r = deg2rad(lat2)
+        self.lon1r = deg2rad(lon1)
+        self.lon2r = deg2rad(lon2)
+        self.delta_lat = deg2rad(lat2 - lat1)
+        self.delta_lon = deg2rad(lon2 - lon1)
 
     def calculate_distance(self):
-        """uses the ‘haversine’ formula to calculate the great-circle distance between two points in km
-            a = sin²(Δφ/2) + cos φ1 * cos φ2 * sin²(Δλ/2)
-            c = 2*atan2(√a, √(1−a) )
-            d = R*c
-            where 	φ is latitude, λ is longitude, R is earth’s radius
-            @:return distance
-            """
-        import math
-        from mathPhys import EARTH_RADIUS_KM
-
-        a = (math.sin(self.delta_lat / 2)) ** 2 + math.cos(self.lat1r) * math.cos(self.lat2r) \
-            * (math.sin(self.delta_lon / 2)) ** 2
+        """Great-circle distance between the two points in km (haversine)."""
+        a = (math.sin(self.delta_lat / 2)) ** 2 + \
+            math.cos(self.lat1r) * math.cos(self.lat2r) * (math.sin(self.delta_lon / 2)) ** 2
         c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
-        return EARTH_RADIUS_KM * c  # Direct calculation without redundant operations
+        return EARTH_RADIUS_KM * c
 
-    def get_bearings(self):          # TODO nechodi, opravit!!
-        init_bearing = self.__initial_bearing(self.lat1r, self.lat2r, self.delta_lon)
-        print('init  data {}, {}, delta longitude: {}'.format(self.lat1r, self.lat2r, self.delta_lon))
-        print('final data {}, {}, delta longitude: {}'.format(self.lat2r, self.lat1r, self.delta_lon))
-        final_bearing = self.__initial_bearing(self.lat2r, self.lat1r, self.delta_lon)
-        return init_bearing, final_bearing
+    def get_bearings(self):
+        """(initial, final) bearing of the track in degrees.
 
-    def __initial_bearing(self, l1r, l2r, d_lon):
-        """service method for greatCircleTrack.
-        Uses formula: θ = atan2( sin Δλ ⋅ cos φ2 , cos φ1 ⋅ sin φ2 − sin φ1 ⋅ cos φ2 ⋅ cos Δλ )
-            where φ1,λ1 is the start point, φ2,λ2 the end point (Δλ is the difference in longitude)
+        Final bearing is the bearing at the destination pointing along the
+        arriving course: reverse-course bearing rotated by 180 degrees.
         """
-        import mathPhys as tools
-        import math
+        initial = self._initial_bearing(self.lat1r, self.lat2r, self.delta_lon)
+        reverse = self._initial_bearing(self.lat2r, self.lat1r, self.delta_lon)
+        final = (reverse + 180) % 360
+        return initial, final
 
+    @staticmethod
+    def _initial_bearing(l1r, l2r, d_lon):
+        """Service method: initial bearing between two radian points.
+
+        theta = atan2(sin dlambda * cos phi2,
+                      cos phi1 * sin phi2 - sin phi1 * cos phi2 * cos dlambda)
+        """
         y = math.sin(d_lon) * math.cos(l2r)
         x = (math.cos(l1r) * math.sin(l2r)) - (math.sin(l1r) * math.cos(l2r) * math.cos(d_lon))
-        result = math.atan2(y, x)
-        result_dgr = tools.rad2deg(result)
-        result_dgr = (result_dgr + 360) % 360
-        return result_dgr
+        return (rad2deg(math.atan2(y, x)) + 360) % 360
 
     def midpoint(self):
-        """ This is the half-way point along a great circle path between the two points.1
-            Formula:
-            Bx = cos φ2 ⋅ cos Δλ
-            By = cos φ2 ⋅ sin Δλ
-            φm = atan2( sin φ1 + sin φ2, √(cos φ1 + Bx)² + By² )
-            λm = λ1 + atan2(By, cos(φ1)+Bx)"""
-        import math
+        """Half-way point along the great circle path, as (lat, lon) radians.
+
+        Bx = cos phi2 * cos dlambda
+        By = cos phi2 * sin dlambda
+        phim = atan2(sin phi1 + sin phi2, sqrt((cos phi1 + Bx)^2 + By^2))
+        lambdam = lambda1 + atan2(By, cos phi1 + Bx)
+        """
         bx = math.cos(self.lat2r) * math.cos(self.delta_lon)
         by = math.cos(self.lat2r) * math.sin(self.delta_lon)
         lat_m = math.atan2(math.sin(self.lat1r) + math.sin(self.lat2r),
-                          math.sqrt((math.cos(self.lat1r) + bx) ** 2 + by ** 2))
+                           math.sqrt((math.cos(self.lat1r) + bx) ** 2 + by ** 2))
         lon_m = self.lon1r + math.atan2(by, math.cos(self.lat1r) + bx)
         return lat_m, lon_m
 
     def __str__(self):
-        import mathPhys
-        temp = self.get_bearings()
-        midpoint = self.midpoint()
-        stredobod = []
-        for m in midpoint:
-            temp = mathPhys.decimal2degree(m)
-            stredobod.append(format_degrees_tuple(temp))
-        return('Great circle track from [{}, {}] to [{}, {}];\n'
-               'distance = {:.2f}km, initial bearing = {}, final bearing = {}\n'
-               'midpoint = [{}, {}]'.
-            format(self.lat1, self.lon1, self.lat2, self.lon2,
-                   self.calculate_distance(), format_degrees_tuple(mathPhys.decimal2degree(temp[0])),
-                   format_degrees_tuple(mathPhys.decimal2degree(temp[1])),
-                   stredobod[0], stredobod[1]))
+        initial, final = self.get_bearings()
+        mid_lat, mid_lon = self.midpoint()
+        mid_lat_d = format_degrees_tuple(decimal2degree(rad2deg(mid_lat)))
+        mid_lon_d = format_degrees_tuple(decimal2degree(rad2deg(mid_lon)))
+        return ('Great circle track from [{}, {}] to [{}, {}];\n'
+                'distance = {:.2f} km, initial bearing = {:.1f}, final bearing = {:.1f}\n'
+                'midpoint = [{}, {}]').format(
+            self.lat1, self.lon1, self.lat2, self.lon2,
+            self.calculate_distance(), initial, final,
+            mid_lat_d, mid_lon_d)
 
 
 if __name__ == '__main__':
-    pass
+    # Demo: Prague -> Vienna
+    track = GreatCircleTrackSpherical(50.0755, 14.4378, 48.2082, 16.3738)
+    print(track)

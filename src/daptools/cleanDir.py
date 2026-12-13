@@ -16,8 +16,6 @@ from .myTools import tree_walker, get_file_extension
 
 __koncovky__ = ('aux', 'log', 'gz')
 
-__path__ = '/Users/david/Documents/work/O2/administrativa/TimeSheets/2018/'   #akceptaky
-
 
 def filter_files(soubory):
     output = []
@@ -29,15 +27,11 @@ def filter_files(soubory):
 
 
 if __name__ == "__main__":
-    cesta = __path__
-    print(cesta)
-    files = tree_walker(cesta, False)
-    keSmazani = filter_files(files)
-    print(keSmazani)
-    for soubor in keSmazani:
-        try:
-            os.remove(soubor)
-        except (OSError, FileNotFoundError) as e:
-            print(f"Failed to remove {soubor}: {e}")
-    print('{} files removed'.format(len(keSmazani)))
-
+    import sys
+    target = sys.argv[1] if len(sys.argv) > 1 else '.'
+    files = tree_walker(target, False)
+    to_remove = filter_files(files)
+    for name in to_remove:
+        os.remove(name)
+        print('removed {}'.format(name))
+    print('Done, {} files removed.'.format(len(to_remove)))

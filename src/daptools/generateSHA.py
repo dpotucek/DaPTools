@@ -7,7 +7,7 @@ Created on 24/02/2021, 07:26
 @author: David Potucek
 """
 
-import sys, hashlib
+import hashlib
 from collections import OrderedDict as od
 
 SHA_TYPES = ['md5sum', 'sha1sum', 'sha224sum', 'sha256sum', 'sha384sum', 'sha512sum']
@@ -60,11 +60,8 @@ def create_hash(file, type="sha256sum"):
 def validate_file (file, signature, typex="sha256sum"):
     """Zvaliduje dany file oproti dodane signature daneho typu. Vrati True/False, dodany hash, vypocteny hash a jeho typ.
     Default type je sha256."""
-    hashx, typex  = create_hash(file, typex)  # spocita hash file
-    dig = hashx.hexdigest()
-    if (dig == signature): return True, hashx, typex
-    else:
-        return False, hashx, typex
+    hashx, typex = create_hash(file, typex)  # spocita hash file
+    return hashx.hexdigest() == signature, hashx, typex
 
 def prepare_arguments():
     '''Nacte arguemnty a bud vrati jeden,dva, nebo tri. Pokud jich je jine mnozstvi, hodi exception.
