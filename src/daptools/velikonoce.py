@@ -85,10 +85,10 @@ class velikonoce:
         c = rok % 7
         m = 0
         n = 0
-        if ((rok >= 1800) & (rok <= 1899)):
+        if 1800 <= rok <= 1899:
             m = 23
             n = 4
-        elif ((rok >= 1900) & (rok <= 2099)):
+        elif 1900 <= rok <= 2099:
             m = 24
             n = 5
         else:

@@ -8,14 +8,17 @@ Created on Aug 19, 2010
 @author: David Potucek
 """
 
+import os
+import shutil
+import unicodedata
+
 
 def contains(data, pattern, case_sensitive=False):
-    """ returns count of string patterns found in string data. Not case-sensitive by default."""
+    """returns count of string patterns found in string data. Not case-sensitive by default."""
     if not case_sensitive:
         data = data.lower()
         pattern = pattern.lower()
     return data.count(pattern)
-
 
 
 def tree_walker(root, recursive=True):
@@ -24,7 +27,6 @@ def tree_walker(root, recursive=True):
     their respective full paths. If recursive == False, returns only files
     in current dir.
     """
-    import os
     files = []
     tree = os.walk(root)  # element indexes: 0 current path; 1 dir list; 2 file list
     for element in tree:
@@ -36,28 +38,24 @@ def tree_walker(root, recursive=True):
     return tuple(files)
 
 
-
 def separate_full_path(full_path):
     """ Gets full path string, returns tuple of path and filename. Separates string
     after last /, names it filename. The rest is path. Handles no errors. """
-    import os
     path, filename = os.path.split(full_path)
     return [path + '/' if path and not path.endswith('/') else path, filename]
 
 
-
-def strip_extension(full_path, rename = True):
+def strip_extension(full_path, rename=True):
     """ takes full path, strips extension and renames file to file without
     last extension.
     :param full_path - path of the file
     :param rename - flag if the file shall be renamed right now. Default True
     """
-    import sys, os
     try:
         index = full_path.rindex('.')
     except ValueError:
         print("ERROR: invalid filename, no extension found!")
-        sys.exit(1)
+        raise
 
     new_path = full_path[:index]
     if rename:
@@ -68,40 +66,32 @@ def strip_extension(full_path, rename = True):
     return new_path
 
 
-
 def strip_czech_chars(czech_string):
     """Recodes Czech characters to ASCII together with special ones."""
-    import unicodedata
     line = unicodedata.normalize('NFKD', czech_string)
-    output = ''
-    for c in line:
-        if not unicodedata.combining(c):
-            output += c
-    return output
+    return ''.join(c for c in line if not unicodedata.combining(c))
+
 
 def get_file_extension(soubor):
     """returns extension of the file if it has some"""
     try:
         index = soubor.rindex('.')
         name = soubor[:index]
-        extension = soubor[index+1:]
+        extension = soubor[index + 1:]
     except ValueError:
         name = ""
         extension = soubor[1:] if soubor else ""
     return name, extension
 
 
-
 def convert_in_2_mm(value):
     """ converts inch value to milimeter (1 in = 25,4 mm)"""
-    mm_value = value * 25.4
-    return mm_value
+    return value * 25.4
 
 
 def convert_mm_2_in(value):
     """converts mm value to inch"""
-    in_value = value / 25.4
-    return in_value
+    return value / 25.4
 
 
 def read_data_file(file):
@@ -114,8 +104,8 @@ def read_data_file(file):
     """
     data_lines = []
     pridej = False
-    with open(file) as file:
-        for line in file:
+    with open(file) as f:
+        for line in f:
             if line.startswith(';') or line.startswith('#'):
                 continue
             if line.startswith('STARTOFDATA'):
@@ -127,6 +117,7 @@ def read_data_file(file):
             if pridej:
                 data_lines.append(line)
     return tuple(data_lines)
+
 
 def num_usr_in(prompt_str, default):
     """Prints prompt on screen, awaits user input and if the value is acceptable, returns it.
@@ -141,6 +132,7 @@ def num_usr_in(prompt_str, default):
         print('incorrect value input, using {}'.format(default))
         return default
 
+
 def str_enum_usr_in(prompt, enum, default):
     """Prints prompt on screen, awaits user input and if the value is in enum, returns it.
     If it is not, returns default.
@@ -151,9 +143,9 @@ def str_enum_usr_in(prompt, enum, default):
     retezec = input(prompt + ' ' + str(enum) + ': \n')
     if retezec in enum:
         return retezec
-    else:
-        print('incorrect value, using {}!'.format(default))
-        return default
+    print('incorrect value, using {}!'.format(default))
+    return default
+
 
 def rename_files(soubory):
     """renames files defined in dictionary. key = old name, value = new name. Expects full
@@ -161,9 +153,9 @@ def rename_files(soubory):
     :param: dict    dictionary of file names to rename
     :return null
     """
-    import shutil
     for old, new in soubory.items():
         shutil.move(old, new)
+
 
 def prepare_counter(number, places=3):
     """pripravi counter v pevnem cislovani.
@@ -172,6 +164,7 @@ def prepare_counter(number, places=3):
     :return cislo doplnene z leva nulami na pozadovany pocet mist. Default = 3."""
     form = '{:0' + str(places) + 'd}'   #  priprava formatovaciho stringu
     return form.format(number)
+
 
 if __name__ == "__main__":
     pass

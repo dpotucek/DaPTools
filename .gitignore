@@ -1,0 +1,11 @@
+# Python bytecode files
+*.pyc
+
+# Python wheel distribution files
+*.whl
+
+# Compressed archives (tar.gz)
+*.tar.gz
+
+# IntelliJ IDEA project files
+*.iml
