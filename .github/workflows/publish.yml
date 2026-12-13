@@ -1,0 +1,88 @@
+name: Publish to PyPI
+
+# Releases are tag-driven: bump version, push a vX.Y.Z tag, the workflow
+# builds with Poetry and uploads both wheel and sdist to PyPI using
+# Trusted Publishing (OIDC - no API token stored anywhere).
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+jobs:
+  build:
+    name: Build distribution
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Poetry
+        run: pipx install poetry
+
+      - name: Build wheel and sdist
+        run: poetry build
+
+      - name: Check distribution metadata consistency
+        run: |
+          pipx install twine
+          twine check dist/*
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: pypi-dist
+          path: dist/
+
+  publish:
+    name: Publish to PyPI
+    needs: build
+    # Publish only for the origin repository, never forks
+    if: github.repository == 'dpotucek/DaPTools'
+    runs-on: ubuntu-latest
+    permissions:
+      # Required for Trusted Publishing (OIDC)
+      id-token: write
+
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: pypi-dist
+          path: dist/
+
+      - name: Publish
+        uses: pypa/gh-action-pypi-publish@release/v1
+
+  verify-install:
+    name: Smoke-test published wheel
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install released version from PyPI and import it
+        run: |
+          # PyPI CDN propagation can lag a few seconds; retry briefly
+          VERSION="${GITHUB_REF_NAME#v}"
+          for i in $(seq 1 10); do
+            pip install --quiet "daptools==${VERSION}" && break
+            sleep 5
+          done
+          python - <<'EOF'
+          import os
+          import daptools
+
+          version = os.environ["VERSION"]
+          print("installed version:", daptools.__version__)
+          if hasattr(daptools, "__version__"):
+              assert daptools.__version__ == version, (
+                  f"PyPI version {daptools.__version__} != tag {version}"
+              )
+          print("smoke OK: package imports cleanly")
+          EOF
+        env:
+          VERSION: ${{ github.ref_name }}
