@@ -6,7 +6,7 @@ and string utilities (myTools), solution dilution/mixing calculations
 re-exported functions below.
 """
 
-__version__ = "1.3.0"
+__version__ = "1.3.1"
 
 from daptools import mathPhys, myTools, sphericalGeodesy  # noqa: F401 - re-export convenience
 from daptools.mathPhys import c2f, c2k, deg2rad, decimal2degree, f2c, k2c, rad2deg

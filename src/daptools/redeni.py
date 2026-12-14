@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-Alkoholové výpočty - Dilution a Mixing
+Výpočty ředění a míchání - Dilution a Mixing
 ===========================================================
 Created by David Potucek on 4/15/26
 Project: DaPTools
 File: redeni.py
 
-Skript pro výpočet ředění a míchání alkoholových roztoků.
+Skript pro výpočet ředění a míchání roztoků (ředěná kapalina + voda).
 Podporuje CLI parametry i interaktivní režim.
 """
 
@@ -16,7 +16,7 @@ import sys
 
 def dilution(v_start: float, c_poc: float, c_cil: float) -> float:
     """
-    Vypočítá objem vody, který je třeba přidat k existujícímu objemu alkoholu.
+    Vypočítá objem vody, který je třeba přidat k existujícímu objemu ředěné kapaliny.
     """
     if v_start <= 0:
         raise ValueError("Počáteční objem musí být kladné číslo")
@@ -32,7 +32,7 @@ def dilution(v_start: float, c_poc: float, c_cil: float) -> float:
 
 def mixing(v_cil: float, c_poc: float, c_cil: float) -> tuple:
     """
-    Vypočítá potřebný objem silného alkoholu a vody pro přípravu cílového roztoku.
+    Vypočítá potřebný objem ředěné kapaliny a vody pro přípravu cílového roztoku.
     """
     if v_cil <= 0:
         raise ValueError("Cílový objem musí být kladné číslo")
@@ -43,9 +43,9 @@ def mixing(v_cil: float, c_poc: float, c_cil: float) -> tuple:
     if c_cil > c_poc:
         raise ValueError("Cílová koncentrace nemůže být vyšší než počáteční")
 
-    v_alkohol = v_cil * (c_cil / c_poc)
-    v_voda = v_cil - v_alkohol
-    return v_alkohol, v_voda
+    v_kapalina = v_cil * (c_cil / c_poc)
+    v_voda = v_cil - v_kapalina
+    return v_kapalina, v_voda
 
 
 def print_dilution_result(v_start: float, c_poc: float, c_cil: float, v_voda: float) -> None:
@@ -53,7 +53,7 @@ def print_dilution_result(v_start: float, c_poc: float, c_cil: float, v_voda: fl
     print("VÝSLEDEK: ŘEDĚNÍ (DILUTION)")
     print("=" * 60)
     print("\nPůvodní stav:")
-    print(f"  Objem alkoholu:     {v_start:.3f} litrů")
+    print(f"  Objem ředěné kapaliny:     {v_start:.3f} litrů")
     print(f"  Koncentrace:        {c_poc:.1f} %")
     print(f"\nCílová koncentrace: {c_cil:.1f} %")
     print(f"\nPotřebné množství vody k přidání: {v_voda:.3f} litrů ({v_voda * 1000:.1f} ml)")
@@ -62,7 +62,7 @@ def print_dilution_result(v_start: float, c_poc: float, c_cil: float, v_voda: fl
 
 
 def print_mixing_result(v_cil: float, c_poc: float, c_cil: float,
-                        v_alkohol: float, v_voda: float) -> None:
+                        v_kapalina: float, v_voda: float) -> None:
     print("\n" + "=" * 60)
     print("VÝSLEDEK: SMÍCHÁVÁNÍ (MIXING)")
     print("=" * 60)
@@ -70,9 +70,9 @@ def print_mixing_result(v_cil: float, c_poc: float, c_cil: float,
     print(f"  Celkový objem:      {v_cil:.3f} litrů")
     print(f"  Cílová koncentrace: {c_cil:.1f} %")
     print("\nPotřebné složky:")
-    print(f"  Alkohol ({c_poc:.1f}%):  {v_alkohol:.3f} litrů ({v_alkohol * 1000:.1f} ml)")
+    print(f"  Ředěná kapalina ({c_poc:.1f}%):  {v_kapalina:.3f} litrů ({v_kapalina * 1000:.1f} ml)")
     print(f"  Voda (0%):           {v_voda:.3f} litrů ({v_voda * 1000:.1f} ml)")
-    print(f"\nOvěření: {v_alkohol + v_voda:.3f} litrů (celkový objem)")
+    print(f"\nOvěření: {v_kapalina + v_voda:.3f} litrů (celkový objem)")
     print("=" * 60)
 
 
@@ -91,7 +91,7 @@ def get_float_input(prompt: str) -> float:
 def interactive_mode():
     """Spustí interaktivní režim."""
     print("\n" + "=" * 60)
-    print("INTERAKTIVNÍ REŽIM - Výpočet alkoholových roztoků")
+    print("INTERAKTIVNÍ REŽIM - Výpočet roztoků ředěné kapaliny")
     print("=" * 60)
     print("Zadej 'q' v jakémkoli kroku pro ukončení programu.")
     print("Tip: Pro výstup z interaktivního režimu zadej 'q' při výběru typu.")
@@ -99,8 +99,8 @@ def interactive_mode():
 
     while True:
         print("\nVyberte typ výpočtu:")
-        print("  1. Ředění (Dilution) - Přidání vody k existujícímu alkoholu")
-        print("  2. Smíchávání (Mixing) - Příprava roztoku z alkoholu a vody")
+        print("  1. Ředění (Dilution) - Přidání vody k existující ředěné kapalině")
+        print("  2. Smíchávání (Mixing) - Příprava roztoku z ředěné kapaliny a vody")
         print("  q. Ukončit program")
 
         choice = input("\nVaše volba [1/2/q]: ").strip().lower()
@@ -117,7 +117,7 @@ def interactive_mode():
             if choice == '1':
                 # Scénář: Ředění
                 print("\n--- ŘEDĚNÍ ---")
-                v_start = get_float_input("Zadej počáteční objem alkoholu (l): ")
+                v_start = get_float_input("Zadej počáteční objem ředěné kapaliny (l): ")
                 if v_start is None:
                     continue
 
@@ -139,7 +139,7 @@ def interactive_mode():
                 if v_cil is None:
                     continue
 
-                c_poc = get_float_input("Zadej koncentraci dostupného alkoholu (%): ")
+                c_poc = get_float_input("Zadej koncentraci dostupné ředěné kapaliny (%): ")
                 if c_poc is None:
                     continue
 
@@ -147,8 +147,8 @@ def interactive_mode():
                 if c_cil is None:
                     continue
 
-                v_alkohol, v_voda = mixing(v_cil, c_poc, c_cil)
-                print_mixing_result(v_cil, c_poc, c_cil, v_alkohol, v_voda)
+                v_kapalina, v_voda = mixing(v_cil, c_poc, c_cil)
+                print_mixing_result(v_cil, c_poc, c_cil, v_kapalina, v_voda)
 
         except ValueError as e:
             print(f"\n❌ Chyba ve výpočtu: {e}")
@@ -162,7 +162,7 @@ def interactive_mode():
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Výpočet ředění a míchání alkoholových roztoků",
+        description="Výpočet ředění a míchání roztoků ředěné kapaliny",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Příklady použití:
@@ -180,7 +180,7 @@ Příklady použití:
     # Subparser pro dilution
     dil_parser = subparsers.add_parser('dilution', help='Výpočet ředění (přidání vody)')
     dil_parser.add_argument('--v-start', type=float, required=True,
-                            help='Počáteční objem alkoholu (litry)')
+                            help='Počáteční objem ředěné kapaliny (litry)')
     dil_parser.add_argument('--c-poc', type=float, required=True,
                             help='Počáteční koncentrace (%)')
     dil_parser.add_argument('--c-cil', type=float, required=True,
@@ -191,7 +191,7 @@ Příklady použití:
     mix_parser.add_argument('--v-cil', type=float, required=True,
                             help='Cílový celkový objem (litry)')
     mix_parser.add_argument('--c-poc', type=float, required=True,
-                            help='Koncentrace dostupného alkoholu (%)')
+                            help='Koncentrace dostupné ředěné kapaliny (%)')
     mix_parser.add_argument('--c-cil', type=float, required=True,
                             help='Cílová koncentrace (%)')
 
@@ -209,8 +209,8 @@ Příklady použití:
             print_dilution_result(args.v_start, args.c_poc, args.c_cil, v_voda)
 
         elif args.command == 'mixing':
-            v_alkohol, v_voda = mixing(args.v_cil, args.c_poc, args.c_cil)
-            print_mixing_result(args.v_cil, args.c_poc, args.c_cil, v_alkohol, v_voda)
+            v_kapalina, v_voda = mixing(args.v_cil, args.c_poc, args.c_cil)
+            print_mixing_result(args.v_cil, args.c_poc, args.c_cil, v_kapalina, v_voda)
 
     except ValueError as e:
         print(f"\nChyba: {e}", file=sys.stderr)

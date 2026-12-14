@@ -9,14 +9,12 @@ Unit tests for myTools module.
 import unittest
 import tempfile
 import os
-import shutil
 import sys
-import os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '../src'))
 from daptools.myTools import (
     contains, tree_walker, separate_full_path, strip_extension,
     strip_czech_chars, get_file_extension, convert_in_2_mm, convert_mm_2_in,
-    read_data_file, num_usr_in, str_enum_usr_in, rename_files, prepare_counter
+    read_data_file, rename_files, prepare_counter
 )
 
 

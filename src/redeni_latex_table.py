@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Generate a compilable LaTeX document with a table for diluting alcohol to 40%.
+Generate a compilable LaTeX document with a table for diluting a liquid to 40%.
 
-Rows are source alcohol concentrations, columns are source alcohol amounts,
+Rows are source liquid concentrations, columns are source liquid amounts,
 and each cell contains the amount of water to add in millilitres.
 """
 
@@ -33,7 +33,7 @@ def water_to_add_ml(amount_ml: float, source_percent: float,
 
 def mix_for_target_volume_ml(final_volume_ml: float, source_percent: float,
                              target_percent: float = TARGET_CONCENTRATION) -> tuple[float, float]:
-    """Return source alcohol and water amounts needed for final_volume_ml."""
+    """Return source liquid and water amounts needed for final_volume_ml."""
     if final_volume_ml <= 0:
         raise ValueError("Final volume must be positive")
     if source_percent <= 0 or source_percent > 100:
@@ -43,9 +43,9 @@ def mix_for_target_volume_ml(final_volume_ml: float, source_percent: float,
     if target_percent >= source_percent:
         raise ValueError("Target concentration must be lower than source concentration")
 
-    alcohol_ml = final_volume_ml * target_percent / source_percent
-    water_ml = final_volume_ml - alcohol_ml
-    return alcohol_ml, water_ml
+    kapalina_ml = final_volume_ml * target_percent / source_percent
+    water_ml = final_volume_ml - kapalina_ml
+    return kapalina_ml, water_ml
 
 
 def format_ml(value: float) -> str:
@@ -61,9 +61,9 @@ def format_liters(value: float) -> str:
     return f"{value:.1f} l"
 
 
-def format_mix_cell(alcohol_ml: float, water_ml: float) -> str:
-    """Format alcohol and water amounts compactly for the table."""
-    return rf"{format_ml(alcohol_ml)} + {format_ml(water_ml)}"
+def format_mix_cell(kapalina_ml: float, water_ml: float) -> str:
+    """Format liquid and water amounts compactly for the table."""
+    return rf"{format_ml(kapalina_ml)} + {format_ml(water_ml)}"
 
 
 def generate_water_latex_table() -> str:
@@ -72,7 +72,7 @@ def generate_water_latex_table() -> str:
     amount_headers = [rf"\textbf{{{amount} ml}}" for amount in AMOUNTS_ML]
 
     lines = [
-        rf"\begin{{center}}\Large\textbf{{Množství vody v ml pro ředění alkoholu na {TARGET_CONCENTRATION}\%}}\end{{center}}",
+        rf"\begin{{center}}\Large\textbf{{Množství vody v ml pro ředění ředěné kapaliny na {TARGET_CONCENTRATION}\%}}\end{{center}}",
         r"\resizebox{\textwidth}{!}{%",
         rf"\begin{{tabular}}{{{column_spec}}}",
         r"\hline",
@@ -101,7 +101,7 @@ def generate_target_volume_latex_table() -> str:
     volume_headers = [rf"\textbf{{{format_liters(volume)}}}" for volume in TARGET_VOLUMES_L]
 
     lines = [
-        rf"\begin{{center}}\Large\textbf{{Množství alkoholu a vody v ml pro výsledný objem při ředění na {TARGET_CONCENTRATION}\%}}\end{{center}}",
+        rf"\begin{{center}}\Large\textbf{{Množství ředěné kapaliny a vody v ml pro výsledný objem při ředění na {TARGET_CONCENTRATION}\%}}\end{{center}}",
         r"\resizebox{\textwidth}{!}{%",
         rf"\begin{{tabular}}{{{column_spec}}}",
         r"\hline",
@@ -195,7 +195,7 @@ def write_excel_workbook(path: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Generate a compilable LaTeX document with water amounts for dilution to 40% alcohol."
+        description="Generate a compilable LaTeX document with water amounts for dilution to a 40% solution."
     )
     parser.add_argument(
         "-o", "--output",
