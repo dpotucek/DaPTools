@@ -10,7 +10,7 @@ pip install daptools
 pip install daptools[excel]
 
 # Development install
-poetry install
+poetry install --extras excel   # openpyxl is an optional extra (redeni_latex_table.py)
 ```
 
 ## Testing
