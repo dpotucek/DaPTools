@@ -207,7 +207,7 @@ files = [
 name = "et-xmlfile"
 version = "2.0.0"
 description = "An implementation of lxml.xmlfile for the standard library"
-optional = true
+optional = false
 python-versions = ">=3.8"
 files = [
     {file = "et_xmlfile-2.0.0-py3-none-any.whl", hash = "sha256:7a91720bc756843502c3b7504c77b8fe44217c85c537d85037f0f536151b2caa"},
@@ -260,7 +260,7 @@ files = [
 name = "openpyxl"
 version = "3.1.5"
 description = "A Python library to read/write Excel 2010 xlsx/xlsm files"
-optional = true
+optional = false
 python-versions = ">=3.8"
 files = [
     {file = "openpyxl-3.1.5-py2.py3-none-any.whl", hash = "sha256:5282c12b107bffeef825f4617dc029afaf41d0ea60823bbb665ef3079dc79de2"},
@@ -474,4 +474,4 @@ excel = ["openpyxl"]
 [metadata]
 lock-version = "2.0"
 python-versions = "^3.9"
-content-hash = "5e7cd7c3050a570035307d5d853e37f4c757482773fe2ec11e7180422813c0c0"
+content-hash = "216002c3b2a1adecf59d68d99c45683bb03f7b9dd4f3c35d5e800fe293b1b885"
